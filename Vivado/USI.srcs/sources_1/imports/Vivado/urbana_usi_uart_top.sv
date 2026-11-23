@@ -55,12 +55,22 @@ module urbana_usi_uart_top #(
             heartbeat_count <= heartbeat_count + 1'b1;
         end
     end
+    
+    logic clk_25mhz;
+    logic clk_locked;
+
+    clk_wiz_0 u_clk_wiz (
+        .clk_in1  (clk_100mhz),  // 100 MHz input
+        .reset    (btn_reset),       // active-high reset
+        .clk_out1 (clk_25mhz),   // 25 MHz output, 40 ns period
+        .locked   (clk_locked)
+    );
 
     usi_bus_exerciser #(
         .UART_DIVISOR(UART_DIVISOR),
         .BUS_TIMEOUT_CYCLES(BUS_TIMEOUT_CYCLES)
     ) exerciser (
-        .CLK(clk_100mhz), .nRST(reset_n),
+        .CLK(clk_25mhz), .nRST(reset_n),
         .bus_addr(bpif.addr), .bus_wdata(bpif.wdata), .bus_strobe(bpif.strobe),
         .bus_wen(bpif.wen), .bus_ren(bpif.ren),
         .bus_rdata(bpif.rdata), .bus_error(bpif.error),
@@ -69,7 +79,7 @@ module urbana_usi_uart_top #(
     );
 
     USI #(.FIFO_SIZE(FIFO_SIZE), .CLKDIV_BITS(16)) usi (
-        .bpif(bpif), .CLK(clk_100mhz), .nRST(reset_n),
+        .bpif(bpif), .CLK(clk_25mhz), .nRST(reset_n),
         .uart_rx(uart_rx), .uart_tx(uart_tx),
         .uart_cts(1'b1), .uart_rts(),
         .spi_miso(1'b0), .spi_mosi(), .spi_sclk(), .spi_cs(),

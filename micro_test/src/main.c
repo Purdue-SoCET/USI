@@ -5,6 +5,7 @@
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
 #include "queue.h"
+#include "USI_TESTS/usi_tests.h"
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -51,6 +52,13 @@ void display_print();
 // #define STEP5
 
 #define USI_SPI
+// Select one USI test at a time; all three use GPIO 40/41.
+// #define USI_I2C
+// #define USI_UART
+
+#if (defined(USI_SPI) + defined(USI_I2C) + defined(USI_UART)) > 1
+#error "Select only one USI test"
+#endif
 
 // Optional: Enable for PIO testing
 // #define PIO_TESTING
@@ -111,6 +119,14 @@ int main()
 
     #ifdef USI_SPI
         test_vectors();
+    #endif
+
+    #ifdef USI_I2C
+        test_vectors_i2c();
+    #endif
+
+    #ifdef USI_UART
+        test_vectors_uart();
     #endif
 
     for(;;);

@@ -19,6 +19,7 @@ module I2C #(
 
     localparam sys_clk = 150000; // MHz
     logic div_clk;
+    logic addr_ack, next_addr_ack;
 
 
     typedef enum logic [3:0] {
@@ -34,7 +35,10 @@ module I2C #(
         CLEAR,
         LOAD_DATA,
         LOAD_ADDR,
-        CLEAR_ACK
+        CLEAR_ACK,
+        START_SHIFT,
+        LOAD_RWBIT,
+        LOAD_ACK
     } state_t;
 
     logic bcount_clr, bcount_en, count_sig;
@@ -73,9 +77,11 @@ module I2C #(
         if(!n_rst) begin
             state <= IDLE;
             scl <= 1'b1;
+            addr_ack <= 1'b0;
         end else begin
             state <= next_state;
             scl <= next_scl;
+            addr_ack <= next_addr_ack;
         end
     end
 
@@ -83,9 +89,10 @@ module I2C #(
         input logic [7:0] data,
         input logic from_fifo,
         input logic en_shift,
-        input logic [4:0] bit_length
+        input logic [4:0] bit_length,
+        input logic tx_load
     );
-        dp_out.tx_load = !en_shift;
+        dp_out.tx_load = tx_load;
         dp_out.tx_from_fifo = from_fifo;
         dp_out.tx_immediate = {8'h00, data};
         dp_out.tx_shift = en_shift;
@@ -121,65 +128,96 @@ module I2C #(
         //bcount_en = 1'b0;
         //scl_en = 1'b1;
         rx_config(1'b0, 1'b0, 1'b0, 1'b0); // rx active but continually clearing to be free for later reads
-        tx_push(8'd1, 1'b0, 1'b1, 5'd8);
-        set_counters(1'b0, 1'b1, 1'b1, div_clk); // default is scl on, data counter off
+        tx_push(8'd1, 1'b0, 1'b0, 5'd8, 1'b0);
+        set_counters(1'b0, 1'b1, 1'b1, div_clk && !scl); // default is scl on, data counter off
         next_scl = scl_in ? (div_clk ? !scl : scl) : 1'b0;
         broll = 4'd8; // default for byte package
         next_state = state;
         i2c_busy = 1'b1;
+        next_addr_ack = addr_ack;
         case(state) 
             IDLE: begin
                 // I2C idle state is 1 for SDA and SCL
+                //tx_push(8'd1, 1'b0, 1'b1, 5'd8, 1'b0);
                 next_scl = 1'b1; //SCL
                 i2c_busy = 1'b0;
                 next_state = start ? START : IDLE;
             end
             START: begin
-                tx_push(8'd0, 1'b0, 1'b1, 5'd1); 
+                tx_push(8'd0, 1'b0, 1'b0, 5'd1, 1'b1); //push 0 to sr
                 next_scl = 1'b1; // keep scl high to activate start bit
                 if(div_clk) begin
                     set_counters(1'b0, 1'b1, 1'b0, 1'b1);
                 end
+                next_state = dp_in.tx_load_done ? START_SHIFT : state;
+            end
+            START_SHIFT: begin
+                next_scl = 1'b0;
+                if(div_clk) begin
+                    set_counters(1'b0, 1'b1, 1'b0, 1'b1);
+                    tx_push(8'd0, 1'b0, 1'b1, 5'd1, 1'b0); // shift out 0
+                end
                 next_state = div_clk ? LOAD_ADDR : state;
             end
             LOAD_ADDR: begin
-                tx_push(8'd0, 1'b1, 1'b0, 5'd7); 
+                tx_push(8'd0, 1'b1, 1'b0, 5'd7, 1'b1); // load addr
                 next_state = dp_in.tx_load_done ? ADDR : state;
             end
             ADDR: begin
-                set_counters(1'b0, 1'b1, 1'b0, div_clk); // enable bit counter for address
+                set_counters(1'b0, 1'b1, 1'b0, div_clk && !scl); // enable bit counter for address
                 broll = addr_config ? 4'd7 : 4'd10; // 1 for 7-bit, 0 for 10-bit
-                tx_push(8'hFF, 1'b1, 1'b1, 5'd7);
-                next_state = count_sig ? (RWBIT) : state;
+                if(div_clk && scl) begin
+                    tx_push(8'hFF, 1'b0, 1'b1, 5'd7, 1'b0); // shift from sr (no from fifo)
+                end
+                next_state = count_sig ? LOAD_RWBIT : state;
+            end
+            LOAD_RWBIT: begin
+                if(rwconfig) begin // writing/sending
+                    tx_push(8'd0, 1'b0, 1'b0, 5'd1, 1'b1);
+                end else begin // reading
+                    tx_push(8'd1, 1'b0, 1'b0, 5'd1, 1'b1);
+                end
+                next_state = dp_in.tx_load_done ? RWBIT : state;
             end
             RWBIT: begin
-                next_state = div_clk && !scl ? rwconfig ? RSET : ACK : state;
-                if(rwconfig) begin // writing/sending
-                    tx_push(8'd0, 1'b0, 1'b1, 5'd1);
-                end else begin // reading
-                    tx_push(8'd1, 1'b0, 1'b1, 5'd1);
+                if(div_clk && scl) begin
+                    if(rwconfig) begin // writing/sending
+                        tx_push(8'd0, 1'b0, 1'b1, 5'd1, 1'b0); // shift from sr
+                    end else begin // reading
+                        tx_push(8'd1, 1'b0, 1'b1, 5'd1, 1'b0);
+                    end
                 end
+                next_state = div_clk && !scl ? RSET : state; // for writes, we need to read for peripheral ack
+                next_addr_ack = 1'b1;
             end
-            RSET: begin
-                tx_push(8'd1, 1'b0, 1'b0, 5'd8);  
+            RSET: begin //setup to read the ack bit. this is for writes only
+                tx_push(8'd1, 1'b0, 1'b0, 5'd8, 1'b0);  
                 rx_config(1'b1, 1'b0, 1'b0, 1'b0);
                 next_scl = 1'b1;
                 set_counters(1'b0, 1'b1, 1'b0, 1'b0);
-                next_state = dp_in.rx_begin_failed ? state : dp_in.rx_begin_done ? rwconfig ? ACK : DATA : state;
+                next_state = dp_in.rx_begin_failed ? state : dp_in.rx_begin_done ? ACK : state;
+            end
+            LOAD_ACK: begin //setup to write the ack bit. this is for read mode
+                tx_push(8'd0, 1'b0, 1'b0, 5'd8, 1'b1);  
+                rx_config(1'b0, 1'b0, 1'b0, 1'b0);
+                next_scl = 1'b1;
+                set_counters(1'b0, 1'b1, 1'b0, 1'b0);
+                next_state = dp_in.tx_load_done ? ACK : state;
             end
             ACK: begin 
                 next_state = state;
-                if(rwconfig) begin // write mode (reading for ack bit from slave)
-                    rx_config(1'b0, 1'b1, 1'b0, 1'b0); 
+                if(rwconfig || addr_ack) begin // write mode (reading for ack bit from slave) or addr ack
                     if(div_clk && !scl) begin // proper acknolwedge is a pull down
-                        set_counters(1'b0, 1'b1, 1'b0, div_clk);
-                        next_state = (!dp_in.rx_byte[0] && dp_in.tx_fifo_valid) ? CLEAR_ACK : STOP;
+                        //rx_config(1'b0, 1'b1, 1'b0, 1'b0); 
+                        set_counters(1'b0, 1'b1, 1'b0, div_clk && !scl);
+                        next_state = (!dp_in.rx_byte[0]) ? CLEAR_ACK : STOP;
+                        next_addr_ack = 1'b0;
                     end
                 end else begin
-                    tx_push(8'd0, 1'b0, 1'b1, 5'd1);  
-                    if(div_clk && !scl) begin // proper acknolwedge is a pull down
-                        set_counters(1'b0, 1'b1, 1'b0, div_clk);
-                        next_state = COMMIT_DATA;
+                    if(div_clk && scl) begin // proper acknolwedge is a pull down
+                        tx_push(8'd0, 1'b0, 1'b1, 5'd1, 1'b0);  // now push the loaded ack bit
+                        set_counters(1'b0, 1'b1, 1'b0, div_clk && !scl);
+                        next_state = DATA;
                     end
                 end
             end
@@ -189,34 +227,38 @@ module I2C #(
             end
             COMMIT_DATA: begin
                 rx_config(1'b0, 1'b0, 1'b1, 1'b0); 
-                next_state = dp_in.rx_commit_done ? read_done ? STOP : RSET : state;
+                next_state = dp_in.rx_commit_done ? read_done ? STOP : LOAD_ACK : state;
             end
             LOAD_DATA: begin
-                tx_push(8'd0, 1'b1, 1'b0, 5'd8); 
+                tx_push(8'd0, 1'b1, 1'b0, 5'd8, 1'b1); 
                 next_state = dp_in.tx_load_done ? DATA : state;
             end
             DATA: begin
-                set_counters(1'b0, 1'b1, 1'b0, div_clk); // enable bit counter for data
+                set_counters(1'b0, 1'b1, 1'b0, div_clk && !scl); // enable bit counter for data
                 next_state = state;
                 if(rwconfig) begin // write mode
-                    if(count_out < 4'd8) begin
-                        tx_push(8'd1, 1'b0, 1'b1, 5'd1);  
+                    if(count_out < 4'd8 && div_clk && scl) begin
+                        tx_push(8'd1, 1'b0, 1'b1, 5'd1, 1'b0);  
                     end
-                    else if(!scl) begin
-                        next_state = count_sig ? ACK : state;
+                    else if(div_clk && !scl) begin
+                        next_state = count_sig ? RSET : state;
                     end
                 end else begin // read mode
                     next_scl = dp_in.rx_fifo_ready ? next_scl : 1'b0;
-                    if(count_out < 4'd8) begin
+                    if(count_out < 4'd8 && div_clk && !scl) begin
                         rx_config(1'b0, 1'b1, 1'b0, 1'b0);
                     end
-                    else if(!scl) begin
-                        next_state = count_sig ? ACK : state;
+                    else if(div_clk && !scl) begin
+                        next_state = count_sig ? COMMIT_DATA : state;
                     end
                 end
             end
+            NACK: begin
+                tx_push(8'd1, 1'b0, 1'b0, 5'd1, 1'b1); 
+                next_state = dp_in.tx_load_done ? STOP : state;
+            end
             STOP: begin
-                tx_push(8'd0, 1'b0, 1'b1, 5'd1); 
+                tx_push(8'd0, 1'b0, 1'b1, 5'd1, 1'b0); 
                 next_scl = 1'b1; // have scl be high and keep SDA low until next state to IDLE
                 next_state = !dp_in.rx_byte[0] && scl ? IDLE : state;
             end

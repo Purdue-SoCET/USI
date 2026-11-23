@@ -1,20 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="synth_1" LaunchPart="xc7s50csga324-1" LaunchTime="1793058383" LaunchIncrCheckpoint="$PSRCDIR/utils_1/imports/synth_1/USI.dcp">
-  <File Type="PA-TCL" Name="urbana_usi_uart_top.tcl"/>
-  <File Type="REPORTS-TCL" Name="urbana_usi_uart_top_reports.tcl"/>
-  <File Type="RDS-RDS" Name="urbana_usi_uart_top.vds"/>
-  <File Type="RDS-PROPCONSTRS" Name="urbana_usi_uart_top_drc_synth.rpt"/>
-  <File Type="RDS-UTIL" Name="urbana_usi_uart_top_utilization_synth.rpt"/>
-  <File Type="RDS-UTIL-PB" Name="urbana_usi_uart_top_utilization_synth.pb"/>
-  <File Type="RDS-DCP" Name="urbana_usi_uart_top.dcp"/>
-  <File Type="VDS-TIMINGSUMMARY" Name="urbana_usi_uart_top_timing_summary_synth.rpt"/>
-  <File Type="VDS-TIMING-PB" Name="urbana_usi_uart_top_timing_summary_synth.pb"/>
+<GenRun Id="synth_1" LaunchPart="xc7s50csga324-1" LaunchTime="1794271760">
+  <File Type="REPORTS-TCL" Name="urbana_top_reports.tcl"/>
+  <File Type="RDS-UTIL" Name="urbana_top_utilization_synth.rpt"/>
+  <File Type="RDS-UTIL-PB" Name="urbana_top_utilization_synth.pb"/>
+  <File Type="PA-TCL" Name="urbana_top.tcl"/>
+  <File Type="RDS-RDS" Name="urbana_top.vds"/>
+  <File Type="RDS-DCP" Name="urbana_top.dcp"/>
   <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1" RelGenDir="$PGENDIR/sources_1">
     <Filter Type="Srcs"/>
+    <File Path="$PSRCDIR/sources_1/imports/source/Kade/flexCounter.sv">
+      <FileInfo>
+        <Attr Name="AutoDisabled" Val="1"/>
+        <Attr Name="ImportPath" Val="$PPRDIR/../source/Kade/flexCounter.sv"/>
+        <Attr Name="ImportTime" Val="1793306685"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/source/Kade/I2C.sv">
+      <FileInfo>
+        <Attr Name="AutoDisabled" Val="1"/>
+        <Attr Name="ImportPath" Val="$PPRDIR/../source/Kade/I2C.sv"/>
+        <Attr Name="ImportTime" Val="1793306685"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
     <File Path="$PSRCDIR/sources_1/imports/source/usi_datapath.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/usi_datapath.sv"/>
-        <Attr Name="ImportTime" Val="1793054321"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -23,7 +40,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/USI.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/USI.sv"/>
-        <Attr Name="ImportTime" Val="1793014767"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -32,7 +49,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/bus_protocol_if.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/bus_protocol_if.sv"/>
-        <Attr Name="ImportTime" Val="1793055227"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -41,7 +58,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/control_unit.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/control_unit.sv"/>
-        <Attr Name="ImportTime" Val="1792620089"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -50,7 +67,16 @@
     <File Path="$PSRCDIR/sources_1/imports/source/register_map.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/register_map.sv"/>
-        <Attr Name="ImportTime" Val="1793014767"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/Vivado/seven_seg_display.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/seven_seg_display.sv"/>
+        <Attr Name="ImportTime" Val="1794013141"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -59,7 +85,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/shift_register.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/shift_register.sv"/>
-        <Attr Name="ImportTime" Val="1793054321"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -68,7 +94,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/spi.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/spi.sv"/>
-        <Attr Name="ImportTime" Val="1793014767"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -77,7 +103,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/split_fifo.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/split_fifo.sv"/>
-        <Attr Name="ImportTime" Val="1793057643"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -86,7 +112,7 @@
     <File Path="$PSRCDIR/sources_1/imports/source/uart.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/../source/uart.sv"/>
-        <Attr Name="ImportTime" Val="1793054321"/>
+        <Attr Name="ImportTime" Val="1793306684"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -95,16 +121,16 @@
     <File Path="$PSRCDIR/sources_1/imports/Vivado/usi_bus_exerciser.sv">
       <FileInfo>
         <Attr Name="ImportPath" Val="$PPRDIR/usi_bus_exerciser.sv"/>
-        <Attr Name="ImportTime" Val="1793057643"/>
+        <Attr Name="ImportTime" Val="1794013141"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
       </FileInfo>
     </File>
-    <File Path="$PSRCDIR/sources_1/imports/Vivado/urbana_usi_uart_top.sv">
+    <File Path="$PSRCDIR/sources_1/imports/Vivado/urbana_top.sv">
       <FileInfo>
-        <Attr Name="ImportPath" Val="$PPRDIR/urbana_usi_uart_top.sv"/>
-        <Attr Name="ImportTime" Val="1793057643"/>
+        <Attr Name="ImportPath" Val="$PPRDIR/urbana_top.sv"/>
+        <Attr Name="ImportTime" Val="1794013141"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
         <Attr Name="UsedIn" Val="simulation"/>
@@ -112,16 +138,16 @@
     </File>
     <Config>
       <Option Name="DesignMode" Val="RTL"/>
-      <Option Name="TopModule" Val="urbana_usi_uart_top"/>
+      <Option Name="TopModule" Val="urbana_top"/>
       <Option Name="TopAutoSet" Val="TRUE"/>
     </Config>
   </FileSet>
   <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1" RelGenDir="$PGENDIR/constrs_1">
     <Filter Type="Constrs"/>
-    <File Path="$PSRCDIR/constrs_1/imports/Vivado/urbana_uart.xdc">
+    <File Path="$PSRCDIR/constrs_1/imports/Downloads/Urbana.xdc">
       <FileInfo>
-        <Attr Name="ImportPath" Val="$PPRDIR/urbana_uart.xdc"/>
-        <Attr Name="ImportTime" Val="1793057643"/>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../../Users/Blaze/Downloads/Urbana.xdc"/>
+        <Attr Name="ImportTime" Val="1793053184"/>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
       </FileInfo>
@@ -132,22 +158,13 @@
   </FileSet>
   <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1" RelGenDir="$PGENDIR/utils_1">
     <Filter Type="Utils"/>
-    <File Path="$PSRCDIR/utils_1/imports/synth_1/USI.dcp">
-      <FileInfo>
-        <Attr Name="UsedIn" Val="synthesis"/>
-        <Attr Name="UsedIn" Val="implementation"/>
-        <Attr Name="UsedInSteps" Val="synth_1"/>
-        <Attr Name="AutoDcp" Val="1"/>
-      </FileInfo>
-    </File>
     <Config>
       <Option Name="TopAutoSet" Val="TRUE"/>
     </Config>
   </FileSet>
   <Strategy Version="1" Minor="2">
-    <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2025">
-      <Desc>Vivado Synthesis Defaults</Desc>
-    </StratHandle>
+    <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2025"/>
     <Step Id="synth_design"/>
   </Strategy>
+  <BlockFileSet Type="BlockSrcs" Name="clk_wiz_0"/>
 </GenRun>

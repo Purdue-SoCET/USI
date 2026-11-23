@@ -37,6 +37,11 @@ filesets:
             - testbench/I2C_tb.sv
         file_type: systemVerilogSource
 
+    tb_usi_i2c:
+        files:
+            - testbench/usi_i2c_tb.sv
+        file_type: systemVerilogSource
+
     tb_bus_interface_shim:
         files:
             - testbench/support/bus_protocol_if.sv
@@ -112,6 +117,23 @@ filesets:
 
 
 targets:
+    sim_usi_i2c:
+        description: I2C controller with real shared FIFO and shifters
+        default_tool: verilator
+        filesets:
+            - rtl_usi_datapath
+            - rtl_I2C
+            - tb_usi_i2c
+        toplevel: usi_i2c_tb
+        tools:
+            verilator:
+                verilator_options:
+                    - --binary
+                    - --timing
+                    - --assert
+                    - -Wno-TIMESCALEMOD
+                    - -Wno-CASEINCOMPLETE
+
     sim_I2C:
         description: Check I2C controller output signals
         default_tool: verilator

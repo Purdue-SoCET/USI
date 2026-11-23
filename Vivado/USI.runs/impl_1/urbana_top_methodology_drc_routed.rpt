@@ -1,0 +1,56 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Mon Nov  9 19:55:25 2026
+| Host         : KZLap running 64-bit major release  (build 9200)
+| Command      : report_methodology -file urbana_top_methodology_drc_routed.rpt -pb urbana_top_methodology_drc_routed.pb -rpx urbana_top_methodology_drc_routed.rpx
+| Design       : urbana_top
+| Device       : xc7s50csga324-1
+| Speed File   : -1
+| Design State : Fully Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Report Methodology
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+             Max checks: <unlimited>
+             Checks found: 3
++---------+----------+--------------------------------------------------------+--------+
+| Rule    | Severity | Description                                            | Checks |
++---------+----------+--------------------------------------------------------+--------+
+| LUTAR-1 | Warning  | LUT drives async reset alert                           | 1      |
+| XDCC-1  | Warning  | Scoped Clock constraint overwritten with the same name | 1      |
+| XDCC-7  | Warning  | Scoped Clock constraint overwritten on the same source | 1      |
++---------+----------+--------------------------------------------------------+--------+
+
+2. REPORT DETAILS
+-----------------
+LUTAR-1#1 Warning
+LUT drives async reset alert  
+LUT cell reset_sync[1]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) reset_sync_reg[0]/PRE, reset_sync_reg[1]/PRE. The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+XDCC-1#1 Warning
+Scoped Clock constraint overwritten with the same name  
+A new clock constraint create_clock overrides a previous scoped clock constraint with the same name. It is not recommended to override a scoped (typically an IP) clock constraint and could result in unexpected behaviors.
+New: create_clock -period 10.000 -name clk_100mhz [get_ports clk_100mhz] (Source: C:/GithubRepos/USI/Vivado/USI.srcs/constrs_1/imports/Downloads/Urbana.xdc (Line: 6))
+Previous: create_clock -period 10.000 [get_ports clk_100mhz] (Source: c:/GithubRepos/USI/Vivado/USI.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc (Line: 53))
+Related violations: <none>
+
+XDCC-7#1 Warning
+Scoped Clock constraint overwritten on the same source  
+A new clock constraint create_clock overrides a previous scoped clock constraint defined on the same source. It is not recommended to override a scoped (typically an IP) clock constraint and could result in unexpected behaviors.
+New: create_clock -period 10.000 -name clk_100mhz [get_ports clk_100mhz] (Source: C:/GithubRepos/USI/Vivado/USI.srcs/constrs_1/imports/Downloads/Urbana.xdc (Line: 6))
+Previous: create_clock -period 10.000 [get_ports clk_100mhz] (Source: c:/GithubRepos/USI/Vivado/USI.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc (Line: 53))
+Related violations: <none>
+
+

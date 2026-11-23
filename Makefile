@@ -4,6 +4,7 @@
 #	make sim <module name>		-run testbench simulation
 #	make wave <module name>		-run testbench simulation and open waveform
 #	make uart-smoke			    -run standalone UART integration tests (Verilator)
+#	make i2c-smoke			    -run I2C with real shared datapath (Verilator)
 #	make clean					-remove simulation files
 # ==============================================================================
 
@@ -26,6 +27,12 @@ wave:
 	@gtkwave build/socet_aft_USI_0.1.0/sim_$(ARGS)-verilator/waveform.fst waves/$(ARGS).gtkw
 
 UART_BUILD_DIR ?= build/usi_uart
+I2C_BUILD_DIR ?= build/usi_i2c
+
+.PHONY: i2c-smoke
+i2c-smoke:
+	verilator --binary --timing --assert -Wno-TIMESCALEMOD -Wno-CASEINCOMPLETE --top-module usi_i2c_tb --Mdir $(I2C_BUILD_DIR) -f testbench/usi_i2c.f
+	$(I2C_BUILD_DIR)/Vusi_i2c_tb
 
 .PHONY: uart-smoke
 uart-smoke:

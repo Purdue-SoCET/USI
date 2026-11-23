@@ -26,7 +26,7 @@ eval( EAInclude(ISEJScriptLib) );
 // pre-commands:
 ISETouchFile( "init_design", "begin" );
 ISEStep( "vivado",
-         "-log urbana_usi_uart_top.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source urbana_usi_uart_top.tcl -notrace" );
+         "-log urbana_top.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source urbana_top.tcl -notrace" );
 
 
 
