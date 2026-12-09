@@ -1,39 +1,16 @@
 # Universal Serial Interface (USI)
 
-USI is a software-configurable serial communication block developed by Purdue's System-On-Chip Extension Technologies (SoCET) team for the AFTx09 microcontroller. The project combines protocol-specific UART, SPI, and I2C control with common data-handling hardware.
-
-Each instance runs one protocol at a time. A system with multiple USI instances can assign different protocols through software instead of fixing every instance's communication role during chip design. Sharing resources introduces additional control and selection logic, so a USI instance is not necessarily smaller than a single dedicated controller. Hardware comparisons must account for buffer capacity, supported functionality, and concurrency.
+USI is a software-configurable serial communication block with separate UART, SPI, and I2C controllers controlling a shared RX and TX datapath.
 
 ## Architecture
 
-The semester's work includes:
+The semester's RTL work includes:
 
 - A common register interface for configuration, commands, data, and status.
 - Separate TX and RX datapaths for independent transmission and reception.
 - Two 16-bit shift registers, reused by the selected protocol.
 - A 256-byte FIFO array with a software-configurable RX/TX partition.
 - Shared datapath TX/RX bit counters, with timing and some sequencing counters retained within the protocol controllers.
-- RTL testbenches and FPGA prototyping with an Urbana board and external link partners, including an RP2350-based microcontroller.
-
-Simplified data and control flow:
-
-```mermaid
-flowchart LR
-    BUS["System bus / FPGA bus exerciser"] <--> REG["Register map"]
-    REG -->|TX writes| FIFO["Shared memory: logical TX and RX FIFOs"]
-    FIFO -->|RX reads| REG
-    FIFO --> TX["TX shift register"]
-    TX --> PEER["Serial pins / external device"]
-    PEER --> RX["RX shift register"]
-    RX --> FIFO
-    REG -.-> CTRL["Control unit and selected protocol controller"]
-    CTRL -.-> TX
-    CTRL -.-> RX
-```
-
-Solid arrows show the main data paths; dashed arrows show configuration/control. The register map handles parallel bus accesses. The selected controller determines when data is loaded, shifted, sampled, and committed. The shifters and counters remain clocked by the system clock; protocol timing logic generates enables and serial-clock output transitions.
-
-**Source-revision note:** the register map below matches the 19-location RTL shared for this project. Protocol integration differs between available revisions: the local checkout enables UART/SPI and disables I2C, while a later supplied top-level includes an I2C instance with unfinished connections. Confirm the final branch's I2C integration before treating its registers as an operational interface. An available configuration register alone does not establish implemented protocol support.
 
 ## Parameters
 
