@@ -1,4 +1,4 @@
-# Universal Serial Interface (USI)
+# Fall 2026 Universal Serial Interface (USI)
 
 USI is a software-configurable serial communication block with separate UART, SPI, and I2C controllers controlling a shared RX and TX datapath.
 
