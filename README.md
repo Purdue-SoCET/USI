@@ -21,10 +21,6 @@ The supplied `USI` top-level has these parameters:
 | `FIFO_SIZE` | `256` | Total shared FIFO capacity in bytes, divided between RX and TX. |
 | `CLKDIV_BITS` | `16` | Width of the clock-divider setting and associated timing state. The register map accepts widths from 4 through 32. |
 
-`RX_FIFO_SIZE` and `TX_FIFO_SIZE` are not parameters of this version. RX/TX capacities are selected by the FIFO boundary register. The shared FIFO module separately exposes `DEPTH_BYTES`, `BUSIF_BYTES=4`, and `DP_BYTES=2`; its use inside the datapath fixes the bus and datapath ports at 32 and 16 bits respectively.
-
-The datapath requires at least four total FIFO bytes. Actual usable configurations also depend on access sizes: a TX bus write requires room for four bytes. Board banner/echo demos using an equal reset split require at least eight total bytes to leave four bytes for TX.
-
 ## Configurable RX/TX FIFO
 
 For total capacity `D` and boundary `B`:
