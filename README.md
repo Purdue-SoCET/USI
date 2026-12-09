@@ -43,8 +43,6 @@ Allocating everything to one direction disables the other queue. This is useful 
 
 ## Register Map
 
-Offsets are byte offsets from the USI base address. All accesses use the 32-bit bus and all four byte strobes (`strobe=4'hF`). Registers are spaced four bytes apart; the field width below is the number of meaningful bits, not a requirement for 32 storage bits at every address.
-
 `C = $clog2(FIFO_SIZE + 1)`, which is 9 at the default depth.
 
 | Offset | Register | Field width | Access | Description |
